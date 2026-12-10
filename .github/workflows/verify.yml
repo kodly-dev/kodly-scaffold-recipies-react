@@ -1,0 +1,26 @@
+name: Skeleton checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['skeleton@*', 'recipes/*']
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      # v7.2.0. Node and pnpm match the Kodly sandbox image.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '26.12.1'
+      - name: Install pnpm
+        run: npm install --global pnpm@12.14.0
+      - name: Skeleton and generated-project checks with the published scaffolder
+        env:
+          KODLY_SCAFFOLDER_MODULE: ${{ runner.temp }}/kodly-scaffolder/node_modules/@kodly.dev/scaffolder/dist/index.js
+        run: |
+          npm install --prefix "$RUNNER_TEMP/kodly-scaffolder" --no-save --ignore-scripts @kodly.dev/scaffolder@1.1.0
+          npm test
