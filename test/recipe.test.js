@@ -16,7 +16,8 @@ test('the manifest lists every skeleton file with portable paths', () => {
   assert.deepEqual(manifest.includes.toSorted(), files);
   for (const file of manifest.includes) assert.ok(!file.startsWith('/') && !file.includes('..'), file);
   for (const file of ['package.json', 'pnpm-lock.yaml', 'index.html', 'vite.config.js', '.env.dev',
-    '.env.sandbox', '.gitignore', '.kodly/skeleton.json', 'src/app.tsx', 'src/routes/app/route.tsx'])
+    '.env.sandbox', '.gitignore', '.kodly/skeleton.json', 'AGENTS.md', 'src/app.tsx', 'src/routes/app/route.tsx',
+    'src/sdk/client.gen.ts', 'src/openapi-client-config.ts'])
     assert.ok(files.includes(file), file);
 });
 
@@ -26,6 +27,14 @@ test('the skeleton marker matches the manifest version and survives .gitignore',
   const ignore = read('.gitignore').split('\n');
   assert.ok(ignore.includes('.kodly/*') && ignore.includes('!.kodly/skeleton.json'));
   assert.ok(!ignore.includes('.kodly/'), 'a directory rule cannot re-include the marker');
+});
+
+test('the shipped instructions explain how to reach a connected API in a preview', () => {
+  const guide = read('AGENTS.md');
+  assert.match(guide, /@\/sdk\/client\.gen/);
+  assert.match(guide, /VITE_API_BASE_URL/);
+  assert.match(guide, /import\.meta\.env\.DEV/);
+  assert.match(guide, /changeOrigin:\s*true/);
 });
 
 // The scaffolder rewrites these tokens in every path and text file (token-mapper.ts).

@@ -1,6 +1,6 @@
 {
   "name": "skeleton",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "React 19, Vite, TanStack Router and Tailwind web skeleton for Kodly, with no sign-in",
   "includes": [
     ".env.dev",
